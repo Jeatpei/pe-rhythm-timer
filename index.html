@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b111d">
+  <meta name="description" content="專為台灣國小體育老師打造的免費離線操場節拍計時器與多人衝線碼表 PWA：內建鎖定 BPM 同步節奏音樂、藍牙喇叭語音倒數、Tabata／循環站／跳繩／PACER 漸速折返與 800m 多人連點碼表匯出 Excel。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="操場節拍計時">
+  <title>操場節拍計時＆多人碼表｜國小體育老師 PWA</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./assets/favicon.png">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/timer.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="./assets/icon-192.png" alt="操場節拍計時圖示">
+      <h1>操場節拍計時＆多人碼表</h1>
+    </div>
+
+    <div class="main-tabs" role="tablist">
+      <button class="main-tab active" data-view="interval" id="tabInterval" type="button">🔥 節拍間歇訓練</button>
+      <button class="main-tab" data-view="stopwatch" id="tabStopwatch" type="button">⏱️ 多人衝線碼表</button>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn" id="whistleBtn" type="button" title="隨時吹哨">📯 吹哨</button>
+      <button class="btn" id="wakeLockBtn" type="button">☀️ 防休眠</button>
+      <button class="btn primary" id="pwaInstallBtn" type="button" style="display:none;">📱 安裝</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ================= VIEW 1: RHYTHM INTERVAL TRAINER ================= -->
+    <section class="view-panel active" id="view-interval" aria-label="節拍音樂間歇訓練">
+      <!-- Workout Preset Strip -->
+      <div class="chip-strip" id="presetStrip"></div>
+
+      <!-- Giant Color-Coded Outdoor Display -->
+      <div class="stage-card" id="stageCard">
+        <div class="stage-top-meta">
+          <span class="phase-pill" id="phasePill">準備開始</span>
+          <span class="round-badge" id="roundBadge">第 1 / 8 組</span>
+        </div>
+
+        <div class="exercise-title" id="exerciseTitle">Tabata 經典體能訓練</div>
+        <div class="giant-timer" id="giantTimer">00:20</div>
+
+        <!-- Synchronized 4-Beat LED Visualizer -->
+        <div class="beat-bar" aria-label="節拍律動燈號">
+          <span class="beat-led accent" id="led0"></span>
+          <span class="beat-led" id="led1"></span>
+          <span class="beat-led" id="led2"></span>
+          <span class="beat-led" id="led3"></span>
+          <span class="beat-bpm-tag" id="stageBpmTag">136 BPM</span>
+        </div>
+
+        <div class="stage-progress-track">
+          <div class="stage-progress-fill" id="stageProgressFill"></div>
+        </div>
+
+        <div class="next-up-line" id="nextUpLine">按下開始，音樂會依節拍自動同步帶動全班！</div>
+
+        <div class="stage-controls">
+          <button class="btn gold" id="timerStartBtn" type="button">▶ 開始訓練（音樂同步）</button>
+          <button class="btn" id="timerSkipBtn" type="button">⏭ 下一段</button>
+          <button class="btn" id="timerResetBtn" type="button">↺ 重置</button>
+          <button class="btn" id="timerFullBtn" type="button">🖥️ 放大螢幕</button>
+        </div>
+      </div>
+
+      <!-- Bottom Config Grid: Rhythm Music Console + Workout Customizer -->
+      <div class="config-grid">
+        <!-- Music & Rhythm Console -->
+        <div class="card">
+          <h2>
+            <span>🎵 藍牙喇叭節拍音樂控制台</span>
+            <button class="btn" id="previewBeatBtn" type="button" style="padding:5px 10px;font-size:12px;">🎧 試聽節拍</button>
+          </h2>
+
+          <div class="groove-grid" id="grooveGrid"></div>
+          <input id="customMp3Input" type="file" accept="audio/*" hidden>
+
+          <div class="bpm-row">
+            <strong style="font-size:13px;white-space:nowrap;">節拍速度：</strong>
+            <button class="btn" id="bpmMinusBtn" type="button" style="padding:4px 9px;">−5</button>
+            <input class="range-slider" id="bpmSlider" type="range" min="80" max="190" value="136" aria-label="BPM 速度">
+            <button class="btn" id="bpmPlusBtn" type="button" style="padding:4px 9px;">＋5</button>
+            <strong id="bpmValueLabel" style="min-width:68px;text-align:right;color:var(--gold);font-variant-numeric:tabular-nums;">136 BPM</strong>
+          </div>
+
+          <div class="bpm-row">
+            <strong style="font-size:13px;white-space:nowrap;">🔊 喇叭音量：</strong>
+            <input class="range-slider" id="volSlider" type="range" min="10" max="100" value="85" aria-label="音量">
+            <span id="volValueLabel" style="min-width:40px;text-align:right;font-size:12.5px;color:var(--muted);">85%</span>
+          </div>
+
+          <div class="toggle-row">
+            <button class="btn active-on" id="toggleMusicBtn" type="button">🎵 節拍音樂：開</button>
+            <button class="btn active-on" id="toggleVoiceBtn" type="button">🗣️ 中文語音：開</button>
+            <button class="btn" id="toggleTrackClickBtn" type="button" title="播放原創歌或 MP3 時疊加清脆節拍點">🥁 配樂加節拍點：關</button>
+          </div>
+        </div>
+
+        <!-- Workout Settings -->
+        <div class="card">
+          <h2>
+            <span>⚙️ 訓練時間與站點設定</span>
+            <span id="totalDurationBadge" style="font-size:12.5px;color:var(--gold);font-weight:600;">總長 4 分 05 秒</span>
+          </h2>
+
+          <div class="form-4col">
+            <div class="field">
+              <label for="cfgPrep">預備 (秒)</label>
+              <input class="input" id="cfgPrep" type="number" min="0" max="60" value="5">
+            </div>
+            <div class="field">
+              <label for="cfgWork">運動 (秒)</label>
+              <input class="input" id="cfgWork" type="number" min="5" max="600" value="20">
+            </div>
+            <div class="field">
+              <label for="cfgRest">休息 (秒)</label>
+              <input class="input" id="cfgRest" type="number" min="0" max="300" value="10">
+            </div>
+            <div class="field">
+              <label for="cfgRounds">總組數</label>
+              <input class="input" id="cfgRounds" type="number" min="1" max="50" value="8">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cfgStations">各站動作名稱（每行一個，會自動輪流顯示與語音播報）</label>
+            <textarea class="textarea" id="cfgStations" placeholder="開合跳&#10;深蹲&#10;高抬腿&#10;棒式撐體"></textarea>
+          </div>
+
+          <div style="margin-top:8px;font-size:12px;color:var(--muted);" id="pacerHint">
+            💡 提示：運動時會播放完整動感節拍；休息時自動切換柔和輕拍（外部 MP3 會自動降音量），最後 3-2-1 響起倒數提示！
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 2: MULTI-LANE FINISH-LINE STOPWATCH ================= -->
+    <section class="view-panel" id="view-stopwatch" aria-label="多人衝線連點碼表">
+      <div class="sw-stage">
+        <div style="font-size:13px;color:var(--ink-soft);font-weight:600;">800m 跑走 / 100m 短跑 · 衝線直點座號記秒</div>
+        <div class="sw-digits" id="swDigits">00:00.00</div>
+        <div class="sw-actions">
+          <button class="btn primary" id="swStartBtn" type="button">🔫 鳴槍起跑</button>
+          <button class="btn gold" id="swQuickLapBtn" type="button">＋ 順序記一筆</button>
+          <button class="btn" id="swResetBtn" type="button">↺ 歸零重測</button>
+          <button class="btn" id="swExportCsvBtn" type="button">📥 匯出 Excel (CSV)</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="sw-toolbar">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:15px;">座號快點板（衝線就按座號！）</strong>
+            <input class="input" id="swClassName" type="text" value="五年一班 800m" style="width:155px;padding:6px 10px;font-size:13px;" aria-label="班級與測驗名稱">
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <label for="swSeatCount" style="font-size:12.5px;color:var(--muted);">座號人數：</label>
+            <input class="input" id="swSeatCount" type="number" min="5" max="45" value="30" style="width:68px;padding:6px 8px;text-align:center;">
+          </div>
+        </div>
+        <div class="seat-grid" id="seatGrid"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>📋 衝線成績單（共 <span id="swRecordCount">0</span> 筆）</span>
+          <button class="btn danger" id="swClearRecordsBtn" type="button" style="padding:5px 10px;font-size:12px;">清空成績</button>
+        </h2>
+        <div class="results-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>名次</th>
+                <th>座號 / 選手</th>
+                <th>完賽時間</th>
+                <th>與第一名差距</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="swResultsBody">
+              <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">鳴槍起跑後，小朋友衝線時直接點上方座號按鈕即可記錄！</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

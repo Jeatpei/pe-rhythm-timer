@@ -1,0 +1,27 @@
+{
+  "name": "操場節拍計時＆多人碼表｜國小體育老師 PWA",
+  "short_name": "操場節拍計時",
+  "description": "藍牙喇叭同步 BPM 節拍音樂間歇訓練、中文語音倒數、PACER 漸速折返與 800m 多人衝線連點碼表（匯出 Excel）。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b111d",
+  "theme_color": "#0b111d",
+  "lang": "zh-Hant",
+  "categories": ["education", "fitness", "sports"],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
